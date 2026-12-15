@@ -10,11 +10,11 @@ let raiz;
 beforeEach(() => { raiz = isolar(); });
 afterEach(restaurar);
 
-test('a rule gerada traz cabeçalho, tabela das seis leis, equilíbrio e vedações', () => {
+test('a rule gerada traz cabeçalho, tabela das sete leis, equilíbrio e vedações', () => {
   const md = gerarRegra(modelo());
   assert.ok(md.startsWith(CABECALHO));
   assert.match(CABECALHO, /Gerado de ~\/\.claude\/leis\/leis\.json por \/leis-implantar; edite o json/);
-  for (const sigla of ['T.O.P.', 'J.Á.', 'T.R.O.C.A.', 'L.I.D.A.', 'S.I.M.', 'A.V.A.L.']) assert.ok(md.includes(`| ${sigla} |`), sigla);
+  for (const sigla of ['T.O.P.', 'J.Á.', 'T.R.O.C.A.', 'L.I.D.A.', 'S.I.M.', 'A.V.A.L.', 'V.O.A.']) assert.ok(md.includes(`| ${sigla} |`), sigla);
   assert.match(md, /## Lei 1, T\.O\.P\., Tudo Ordenado e Pronto\n\*\*Regra\.\*\* .*\n\*\*Teste\.\*\* .*\n\*\*Como se aplica\.\*\*\n- Abra pelo resultado/);
   assert.match(md, /\*\*Erro\.\*\* .*\n\*\*Correção\.\*\* /);
   assert.ok(md.indexOf('| Lei | Sigla') < md.indexOf('## Lei 1'));

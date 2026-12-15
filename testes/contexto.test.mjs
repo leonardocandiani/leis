@@ -65,7 +65,7 @@ test('projetoDe devolve o nome da pasta e remove credencial do remote', () => {
 test('montarEstado leva as leis (sigla, regra, teste), o projeto e a conversa', () => {
   const c = transcript([linha('user', 'oi')]);
   const e = montarEstado({ entrada: { cwd: raiz, transcript_path: c }, leis: modelo().leis, extra: { fala: 'x' } });
-  assert.equal(e.leis.length, 6);
+  assert.equal(e.leis.length, 7);
   assert.deepEqual(Object.keys(e.leis[0]), ['sigla', 'regra', 'teste']);
   assert.equal(e.conversa[0].texto, 'oi');
   assert.equal(e.fala, 'x');
