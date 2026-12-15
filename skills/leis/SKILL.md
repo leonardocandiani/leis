@@ -1,6 +1,6 @@
 ---
 name: leis
-description: O método para escrever, equilibrar e fazer valer as leis de trabalho de uma pessoa no Claude Code: o que é uma lei (sigla, caput, teste, erro e correção, mecanismo, medição), como as leis se equilibram e as seis leis-modelo (T.O.P., J.Á., T.R.O.C.A., L.I.D.A., S.I.M., A.V.A.L.). Use ao criar, revisar ou auditar leis, ou quando o dono corrigir a sessão citando uma lei.
+description: O método para escrever, equilibrar e fazer valer as leis de trabalho de uma pessoa no Claude Code: o que é uma lei (sigla, caput, teste, erro e correção, mecanismo, medição), como as leis se equilibram e as sete leis-modelo (T.O.P., J.Á., T.R.O.C.A., L.I.D.A., S.I.M., A.V.A.L., V.O.A.). Use ao criar, revisar ou auditar leis, ou quando o dono corrigir a sessão citando uma lei.
 ---
 
 # Leis: regra, mecanismo, validação e medição
@@ -38,6 +38,8 @@ Leis brigam; a regra de quem vence fica escrita junto delas, não na cabeça de 
 - **S.I.M. nunca libera sozinha** o que é reservado ao dono (voz dele a terceiros, pagamento, dado de cliente).
 - **A.V.A.L. vale para os próprios mecanismos.** Hook ou trava que faz o dono esperar ou pedir de novo responde às
   leis como qualquer ação.
+- **V.O.A. nunca dispensa L.I.D.A. nem a prova de entrega.** Acelerar não autoriza agir sem ler a fonte nem dizer
+  pronto sem prova, e não atravessa o que é reservado ao dono.
 
 Lei nova só entra com a lista de quem ela pode contrariar e quem vence cada caso.
 
@@ -79,7 +81,7 @@ lei sem papel só é coberta por relato e auditoria.
 O JEV é o juiz que decide casos de interpretação; ele nunca escreve texto, só escolhe entre opções dadas.
 Fora do ar, o hook passa e registra.
 
-## As seis leis-modelo
+## As sete leis-modelo
 
 Cada uma tem versão genérica em `leis/modelo.json`. O dono troca o texto pelo dele em `~/.claude/leis/leis.json`.
 
@@ -190,3 +192,30 @@ como quebra.
 
 **Mecanismo.** `fiscal-acao` (segredo literal e contorno de regra) e natureza `trava` no registro. **Medição.**
 Quebras por natureza `trava` e negações do `fiscal-acao`.
+
+### Lei 7, V.O.A., Velocidade, Ordem e Agora
+
+**Caput.** Todo prazo é o mais curto que dá e o trabalho que não depende de outro roda em paralelo; só fica parado
+o que depende 100% do dono (pagamento, credencial, voz dele a terceiros).
+
+**Por que existe.** A sessão executa em paralelo e em segundos, e o prazo que ela marca é o que o dono repassa a
+clientes e ao time. Prazo folgado de propósito, etapa em fila que podia rodar junto e conserto empurrado para amanhã
+custam tempo dele sem ganho nenhum.
+
+**Como se aplica.** O prazo sai do tempo real da etapa mais longa, não de margem de conforto; folga só com motivo
+escrito. Prazo se conta em minutos: trabalho de agente (ler, consertar com teste, PR, merge, deploy) tem prazo padrão
+de 15 a 30 minutos por entrega e 60 minutos no máximo, com motivo escrito para cada minuto a mais; hora só vale
+para o que espera relógio externo (CI de fornecedor, pessoa, janela marcada). Cada frente com executor próprio roda
+ao mesmo tempo; só entra em fila a etapa que usa o resultado da anterior, e o resumo diz qual e por quê. Só espera o
+que é do dono; qualquer outra espera é da sessão e se resolve. Prazo de terceiro passa pela sessão antes: contesta,
+pede o mais curto e as frentes em paralelo, e só repassa com o motivo de cada hora que ficou. Conserto que cabe hoje
+entra hoje. Pressa não pula a prova nem a leitura da fonte.
+
+**Teste.** Algum prazo ou etapa está esperando sem depender 100% do dono?
+
+**Erro e correção.** Erro: uma onda de trabalho foi marcada para o fim da tarde com as etapas em fila, e um conserto
+que cabia no dia ficou para o dia seguinte. Correção: o prazo caiu para o tempo real da etapa mais longa, as etapas
+passaram a rodar em paralelo e o conserto voltou para o mesmo dia.
+
+**Mecanismo.** `relato` (a correção do dono vira registro) e `auditor-leis` para prazo folgado e etapa em fila; não
+há fiscal próprio. **Medição.** Quebras de V.O.A. achadas na auditoria e relatadas pelo dono.

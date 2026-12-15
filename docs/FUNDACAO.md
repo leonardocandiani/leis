@@ -12,7 +12,7 @@ dono é quem percebe, corrige e repete a correção. O plugin troca o pedido por
 3. **Validação**: um comando que prova que a lei está implantada na máquina.
 4. **Auditoria e medição**: o registro de cada evento e um agente que caça quebras nos transcripts.
 
-O primeiro uso são as seis leis de uma pessoa, em duas máquinas. A versão pública é genérica: tudo que é do dono
+O primeiro uso são as sete leis de uma pessoa, em duas máquinas. A versão pública é genérica: tudo que é do dono
 (leis, modos, chave do JEV) mora em `~/.claude/leis/`, fora do repositório.
 
 ## Matriz: lei, mecanismo, validação, medição
@@ -25,6 +25,7 @@ O primeiro uso são as seis leis de uma pessoa, em duas máquinas. A versão pú
 | L.I.D.A. | início de sessão com o teste da lei; `auditor-leis` | idem | quebras achadas na auditoria e `relato` |
 | S.I.M. | `fiscal-resposta` (pergunta repetida); `fiscal-acao`: AskUserQuestion | idem | quebras de S.I.M., bloqueadas e observadas |
 | A.V.A.L. | `fiscal-acao`: segredo literal; natureza `trava` para trava que barrou ordem do dono | idem | natureza `trava`, negações do `fiscal-acao` |
+| V.O.A. | `relato` (correção do dono); `auditor-leis` para prazo folgado e etapa em fila; sem fiscal próprio | idem | quebras de V.O.A. achadas na auditoria e `relato` |
 | todas | `sessao` (SessionStart) injeta siglas e testes; `relato` registra a correção do dono | `/leis:leis-validar` confere config, hooks, chave, JEV e registro | `/leis:leis-medir`: por lei e natureza, 24 h e 7 d |
 
 Fora do alcance de hook: T.R.O.C.A. e L.I.D.A. dependem de ler o que a sessão leu e do que ela substituiu, o que um

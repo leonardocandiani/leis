@@ -9,7 +9,7 @@
     "Leis de trabalho que o Claude Code obedece",
     "Sigla, teste de sim ou não, erro real e correção",
     "Hooks fiscalizam, registram e medem cada quebra",
-    "Seis leis-modelo, zero dependência, Node 22"
+    "Sete leis-modelo, zero dependência, Node 22"
   ],
   "tagline": "Regra escrita, hook que fiscaliza, validação e medição, num plugin do Claude Code.",
   "badges": [
@@ -25,7 +25,7 @@
   "notice": "Projeto independente, sem vínculo com a Anthropic. \"Claude\" e \"Claude Code\" são marcas da Anthropic.",
   "what": {
     "produto": "plugin do Claude Code que faz as leis de trabalho valerem",
-    "leis": "seis leis-modelo, troque pelas suas",
+    "leis": "sete leis-modelo, troque pelas suas",
     "hooks": "sessao, relato, fiscal-resposta e fiscal-acao, todos falham abertos",
     "modos": "observar (padrão) ou bloquear, por lei",
     "medicao": "registro local em JSONL, /leis:leis-medir por lei, 24 h e 7 d",

@@ -6,7 +6,7 @@
 
 <!-- Typing -->
 <div align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=21&duration=2800&pause=900&color=00d9ff&center=true&vCenter=true&width=840&lines=Leis+de+trabalho+que+o+Claude+Code+obedece;Sigla%2C+teste+de+sim+ou+n%C3%A3o%2C+erro+real+e+corre%C3%A7%C3%A3o;Hooks+fiscalizam%2C+registram+e+medem+cada+quebra;Seis+leis-modelo%2C+zero+depend%C3%AAncia%2C+Node+22" alt="Leis de trabalho que o Claude Code obedece" />
+  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=21&duration=2800&pause=900&color=00d9ff&center=true&vCenter=true&width=840&lines=Leis+de+trabalho+que+o+Claude+Code+obedece;Sigla%2C+teste+de+sim+ou+n%C3%A3o%2C+erro+real+e+corre%C3%A7%C3%A3o;Hooks+fiscalizam%2C+registram+e+medem+cada+quebra;Sete+leis-modelo%2C+zero+depend%C3%AAncia%2C+Node+22" alt="Leis de trabalho que o Claude Code obedece" />
 </div>
 
 <div align="center">
@@ -26,7 +26,7 @@
   <p>
     <a href="#por-que-existe">Por que existe</a> •
     <a href="#instalação">Instalação</a> •
-    <a href="#as-seis-leis-modelo">As seis leis-modelo</a> •
+    <a href="#as-sete-leis-modelo">As sete leis-modelo</a> •
     <a href="#o-que-roda-sozinho">O que roda sozinho</a> •
     <a href="#comandos">Comandos</a> •
     <a href="#escrever-uma-lei-nova">Escrever uma lei nova</a> •
@@ -45,7 +45,7 @@
 
 ```yaml
 produto:     plugin do Claude Code que faz as leis de trabalho valerem
-leis:        seis leis-modelo, troque pelas suas
+leis:        sete leis-modelo, troque pelas suas
 hooks:       sessao, relato, fiscal-resposta, fiscal-acao e fiscal-leitura, todos falham abertos
 modos:       observar (padrão) ou bloquear, por lei
 medicao:     registro local em JSONL, /leis:leis-medir por lei, 24 h e 7 d
@@ -82,7 +82,7 @@ Testado no Node 22 (o CI roda nele). Sem dependência externa.
 
 Algumas conferências pedem julgamento, não regra de texto. Quem julga é o JEV (TypeSafe), que precisa de uma chave: `TYPESAFE_API_KEY` ou `AI_GATEWAY_API_KEY`, no ambiente, em `~/.claude/settings.local.json` (campo `env`) ou numa linha `CHAVE=valor` em `~/.config/jev/chaves.env`. Outros arquivos de chaves entram em `jev.arquivos_chave` no `leis.json`. Sem chave, o plugin segue funcionando: as conferências por regra e a citação explícita de lei continuam, e o que dependia do JEV passa e registra.
 
-## As seis leis-modelo
+## As sete leis-modelo
 
 | Lei | Sigla | Nome por extenso | Teste |
 |---|---|---|---|
@@ -92,6 +92,7 @@ Algumas conferências pedem julgamento, não regra de texto. Quem julga é o JEV
 | 4 | L.I.D.A. | Leia Inteiro, Depois Aja | Existe fonte sobre isso que eu não li? |
 | 5 | S.I.M. | Sem Insistir no Mesmo | O dono já decidiu algo igual antes? |
 | 6 | A.V.A.L. | Antes de Violar Alguma Lei, a palavra dele | A ação quebra alguma lei? Se quebra, há autorização escrita? |
+| 7 | V.O.A. | Velocidade, Ordem e Agora | Algum prazo ou etapa está esperando sem depender 100% do dono? |
 
 O texto completo de cada uma, com erro e correção, está em `leis/modelo.json` e na skill `leis`. São um ponto de partida: troque pelas suas.
 
@@ -202,7 +203,7 @@ O plugin é do Claude Code, mas as leis valem para qualquer agente que tenha um 
 **O prompt.** O `leis.json` já é o texto: para cada lei, a sigla, a regra, o teste e a correção. Cole no prompt do sistema do agente, nesta forma:
 
 ```
-Você trabalha sob seis leis. Antes de responder, aplique o teste de cada uma.
+Você trabalha sob sete leis. Antes de responder, aplique o teste de cada uma.
 - T.O.P. (Tudo Ordenado e Pronto): <regra>. Teste: <teste>
 - S.I.M. (Sem Insistir no Mesmo): <regra>. Teste: <teste>
 ...

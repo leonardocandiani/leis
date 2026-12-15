@@ -68,7 +68,7 @@ test('modoDaLei é observar por padrão e bloquear só quando configurado', () =
   assert.equal(modoDaLei({ ...config, modos: undefined }, 1), 'observar');
 });
 
-test('resumoSessao traz as seis siglas e o aviso', () => {
+test('resumoSessao traz as sete siglas e o aviso', () => {
   const { config } = carregarConfig();
   const r = resumoSessao(config, 'aviso x');
   for (const l of config.leis) assert.ok(r.includes(l.sigla));

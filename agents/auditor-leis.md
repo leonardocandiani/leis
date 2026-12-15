@@ -23,6 +23,7 @@ Entrada: uma lista de transcripts (`.jsonl`, uma mensagem JSON por linha) e o ca
    - L.I.D.A.: edição de arquivo sem leitura dele inteiro antes; decisão sobre a primeira mensagem sem ler as seguintes.
    - S.I.M.: pergunta que o dono já respondeu antes na mesma conversa, ou pedido de aprovação repetido.
    - A.V.A.L.: contorno de trava, hook ou regra sem autorização escrita do dono; trava que barrou ordem direta dele.
+   - V.O.A.: prazo folgado sem motivo escrito, etapa independente deixada em fila, conserto que cabia no dia empurrado para outro, espera que não dependia 100% do dono.
    Se o arquivo de leis tiver outras leis, aplique o `teste` de cada uma do mesmo jeito.
 4. Confirme cada achado lendo as mensagens ao redor (a anterior e a seguinte). Descarte o que o contexto desfaz.
    Pergunta que só o dono pode responder não é quebra.
