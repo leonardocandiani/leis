@@ -166,7 +166,7 @@ export function carregarConfig() {
 
 export const leiPorNumero = (config, numero) => config.leis.find((l) => l.numero === numero) ?? null;
 // Papéis conhecidos dos fiscais; lei com outro papel (ou sem) só é coberta por relato e auditoria.
-export const PAPEIS = ['pronto', 'antes', 'troca', 'leitura', 'sim', 'aval'];
+export const PAPEIS = ['pronto', 'antes', 'troca', 'leitura', 'sim', 'aval', 'prazo'];
 export const leiPorPapel = (config, papel) => config.leis.find((l) => l.papel === papel) ?? null;
 export const siglaDe = (config, numero) => leiPorNumero(config, numero)?.sigla ?? `L${numero}`;
 export const modoDaLei = (config, numero) => (config.modos?.[String(numero)] === 'bloquear' ? 'bloquear' : 'observar');

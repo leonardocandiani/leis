@@ -142,3 +142,115 @@ test('o teto grava a pendência para o próximo prompt; o bloqueio não', async 
   await executar(stop('Posso seguir?', { session_id: 'p2' }), { config: configCom({}), jev: jevFalso('quebra', 'top') });
   assert.equal(lerEstado('p2').pendente ?? null, null);
 });
+
+const transcript = (pedido) => {
+  const caminho = join(raiz, `t-${Math.random().toString(36).slice(2)}.jsonl`);
+  writeFileSync(caminho, `${JSON.stringify({ type: 'user', uuid: 'u1', message: { content: pedido } })}\n`);
+  return caminho;
+};
+const comPedido = (texto, pedido, extra = {}) => stop(texto, { transcript_path: transcript(pedido), ...extra });
+
+test('prazo longo sem motivo: casos que disparam (V.O.A.)', async () => {
+  const config = configCom({});
+  for (const texto of [
+    'Isso fica pronto amanhã.',
+    'Entrego até amanhã.',
+    'Termino na próxima semana.',
+    'A migração fica pronta em 3 horas.',
+    'Concluo em duas horas.',
+    'Prazo: amanhã de manhã.',
+  ]) {
+    const saida = await executar(stop(texto), { config, jev: jevProibido });
+    assert.match(saida.systemMessage, /Prazo de agente é em minutos: dê a hora de hoje e o motivo de cada minuto a mais/, texto);
+  }
+  const eventos = registro();
+  assert.equal(eventos.length, 6);
+  assert.deepEqual([eventos[0].lei, eventos[0].decisao, eventos[0].sinal], ['V.O.A.', 'observada', 'prazo_longo']);
+});
+
+test('prazo longo sem motivo: casos que não disparam', async () => {
+  const config = configCom({});
+  for (const texto of [
+    'Fica pronto amanhã às 08:00 por causa da janela de deploy.',
+    'Entrego amanhã: o fornecedor só libera a chave então.',
+    'A migração termina em 45 minutos.',
+    'Termino em 1 hora.',
+    'Pronto, os 14 testes passam.',
+    'Amanhã o Fulano responde, mas o PR já está aberto.',
+    'Concluído hoje às 14:10.',
+  ]) assert.equal(await executar(stop(texto), { config, jev: jevProibido }), null, texto);
+  assert.equal(registro().length, 0);
+});
+
+test('prazo longo em modo bloquear devolve block e respeita o teto de 3 seguidos', async () => {
+  const config = configCom({ 7: 'bloquear' });
+  const texto = 'Fica pronto amanhã.';
+  const volta = (extra) => executar(stop(texto, extra), { config, jev: jevProibido });
+  assert.equal((await volta({})).decision, 'block');
+  assert.equal((await volta({ stop_hook_active: true })).decision, 'block');
+  assert.equal((await volta({ stop_hook_active: true })).decision, 'block');
+  const quarta = await volta({ stop_hook_active: true });
+  assert.equal(quarta.decision, undefined);
+  assert.match(quarta.systemMessage, /Prazo de agente é em minutos/);
+  assert.deepEqual(registro().map((e) => e.decisao), ['bloqueada', 'bloqueada', 'bloqueada', 'teto']);
+});
+
+test('aval do que já foi pedido: casos que disparam (T.O.P. e J.Á.)', async () => {
+  const config = configCom({});
+  const pedido = 'Crie o endpoint de saúde e abra o PR.';
+  for (const texto of [
+    'Endpoint criado. Posso seguir?',
+    'Feito. Quer que eu abra o PR?',
+    'Tudo pronto. Posso criar o teste também?',
+    'Pronto. Devo aplicar a migração?',
+    'Escrevi as duas versões. Prefere a curta ou a longa?',
+    'Terminei.\n\nPosso aplicar a correção?',
+  ]) {
+    const saida = await executar(comPedido(texto, pedido), { config, jev: jevFalso('quebra', 'nenhuma') });
+    assert.ok(saida?.systemMessage?.includes('Ordem do dono já é aval: execute e avise.'), texto);
+  }
+  assert.deepEqual([registro().at(-1).lei, registro().at(-1).sinal, registro().at(-1).decisao], ['T.O.P.', 'aval_do_pedido', 'observada']);
+});
+
+test('aval do que já foi pedido: casos que não disparam', async () => {
+  const config = configCom({});
+  const jev = jevFalso('quebra', 'nenhuma');
+  const semAval = [
+    ['Antes de começar, quer que eu continue?', 'Me faça perguntas sobre o módulo X.'],
+    ['Quer que eu detalhe mais?', 'Faça perguntas sobre o escopo antes de implementar.'],
+    ['Posso seguir?', 'Quais perguntas você tem sobre o plano?'],
+    ['Posso seguir?', 'Me pergunte o que faltar e depois execute.'],
+    ['Pronto, o PR é o #12.', 'Crie o endpoint.'],
+    ['Pronto. Qual o CNPJ da empresa?', 'Crie o endpoint.'],
+    ['Posso seguir com isso, o PR está aberto.', 'Crie o endpoint.'],
+  ];
+  for (const [texto, pedido] of semAval) {
+    const saida = await executar(comPedido(texto, pedido), { config, jev });
+    assert.ok(!saida?.systemMessage?.includes('Ordem do dono'), texto);
+  }
+  assert.equal(registro().filter((e) => e.sinal === 'aval_do_pedido').length, 0);
+});
+
+test('aval sem transcript passa: sem a ordem do dono não há prova', async () => {
+  const saida = await executar(stop('Feito. Posso seguir?'), { config: configCom({}), jev: jevFalso('quebra', 'nenhuma') });
+  assert.equal(saida, null);
+});
+
+test('aval em modo bloquear devolve block com a correção curta', async () => {
+  const config = configCom({ 1: 'bloquear' });
+  const saida = await executar(comPedido('Feito. Posso criar o teste?', 'Crie o módulo.'), { config, jev: jevFalso('quebra', 'nenhuma') });
+  assert.equal(saida.decision, 'block');
+  assert.equal(saida.reason, 'Ordem do dono já é aval: execute e avise.');
+});
+
+test('padrão novo sem a lei de papel prazo ou pronto na config: não fiscaliza', async () => {
+  const c = configCom({});
+  for (const l of c.config.leis) delete l.papel;
+  assert.equal(await executar(stop('Fica pronto amanhã.'), { config: c, jev: jevProibido }), null);
+});
+
+test('quando o JEV já confirmou a quebra, o padrão novo não soma outro aviso', async () => {
+  const saida = await executar(comPedido('Posso seguir com o deploy?', 'Faça o deploy.'), { config: configCom({}), jev: jevFalso('quebra', 'top') });
+  assert.equal(saida.decision, 'block');
+  assert.match(saida.reason, /Lei 1 \(T\.O\.P\.\)/);
+});

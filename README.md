@@ -102,11 +102,11 @@ O texto completo de cada uma, com erro e correção, está em `leis/modelo.json`
 |---|---|---|
 | `sessao` | início da sessão | injeta uma linha com as siglas e o teste de cada lei |
 | `relato` | cada mensagem do dono | se ele corrige citando lei ("infringiu", "L2", a sigla, "de novo", "já te falei"), acha qual foi quebrada, registra e manda corrigir o padrão |
-| `fiscal-resposta` | fim de cada resposta | pergunta final ou cardápio ("quer que eu...") dispara o JEV, que diz se quebrou T.O.P. ou S.I.M. |
+| `fiscal-resposta` | fim de cada resposta | pergunta final ou cardápio ("quer que eu...") dispara o JEV, que diz se quebrou T.O.P. ou S.I.M.; prazo longo sem motivo (V.O.A.) e pedido de aval de ordem já dada (T.O.P.) saem por regex, sem JEV |
 | `fiscal-acao` | antes de Bash e AskUserQuestion | pergunta ao dono pelo terminal, laço com sleep em primeiro plano (só o sleep dentro do corpo do laço conta; espera única antes ou depois do `done` não, e texto entre aspas ou corpo de heredoc também não), segredo literal no comando (valor de teste ou de exemplo não conta, nem constante escrita em arquivo *.test.ts ou *.spec.ts por comando que não sai da máquina e cujo valor não está no cofre, nem código depois de Bearer ou access_token= como nome de variável, chamada ou template, nem token de app montado como id numérico, `|` ou `%7C` e variável; variável usada como segredo conta quando o próprio comando a preenche por extenso com `VAR=valor`, `printf -v` ou `read <<<`; fora do cofre do keyfence ou sem sair da máquina só avisa, a pausa fica para valor do cofre indo para a rede) |
 | `fiscal-leitura` | antes de SendMessage, Agent, Workflow e dos Bash de envio que você configurar | fonte citada (arquivo, destino, nome) sem leitura nos últimos 30 min, ou consulta local que já acha o mesmo trabalho (L.I.D.A.) |
 
-Cada lei do modelo tem um `papel` (`pronto`, `antes`, `troca`, `leitura`, `sim`, `aval`). Os fiscais procuram a lei pelo papel, não pelo número: renumerar não quebra nada. Lei sem papel conhecido não é fiscalizada por hook, só pelo `relato` e pela auditoria.
+Cada lei do modelo tem um `papel` (`pronto`, `antes`, `troca`, `leitura`, `sim`, `aval`, `prazo`). Os fiscais procuram a lei pelo papel, não pelo número: renumerar não quebra nada. Lei sem papel conhecido não é fiscalizada por hook, só pelo `relato` e pela auditoria.
 
 ### Fiscal da L.I.D.A. (`leitura`)
 
@@ -148,6 +148,8 @@ Os modos valem para as ações de risco (`fiscal-acao`), onde negar tem custo re
 ```json
 { "modos": { "1": "bloquear" } }
 ```
+
+Dois padrões do Stop não usam o JEV, só regex na última fala, e seguem o modo da lei (`observar` por padrão; `bloquear` devolve a sessão com o mesmo teto de 3 seguidos por turno). **Prazo longo sem motivo** (lei de papel `prazo`, V.O.A.): "amanhã", "até amanhã", "fica pronto amanhã", "próxima semana" ou "em X horas" com X de 2 em diante, sem motivo de espera externa na mesma fala (janela, horário de deploy, fornecedor, reunião marcada, retorno de pessoa); a correção é "Prazo de agente é em minutos: dê a hora de hoje e o motivo de cada minuto a mais." **Aval do que já foi pedido** (lei de papel `pronto`, T.O.P.): a fala termina em "posso seguir/fazer/criar/aplicar...?", "quer que eu...?", "deseja que eu...?", "devo...?" ou "prefere A ou B?" e a última mensagem recebida não pede perguntas ("me pergunte", "faça perguntas", "quais perguntas"); a correção é "Ordem do dono já é aval: execute e avise." Sem transcript não há prova da ordem, e o aval passa. Se o JEV já devolveu a sessão pela mesma fala, o padrão novo não soma outro aviso.
 
 A autocorreção do Stop devolve a sessão até três vezes seguidas no mesmo turno, apertando a instrução a cada volta (decidir pelo padrão mais seguro e reversível, fazer e parar só com o resultado). A regra barata pega pergunta no fim, cardápio e também oferta sem ponto de interrogação ("se quiser, eu já subo", "aguardo seu ok", "é só me falar"). Passado o teto, a sessão para, a quebra vira pendência e o próximo prompt a reanima com "Na resposta anterior você quebrou a ..." e a ordem de gravar o aprendizado antes de seguir. Se o disco não grava a contagem, o teto vale na primeira volta, para nunca virar laço.
 

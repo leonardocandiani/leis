@@ -2,11 +2,13 @@
 // Stop: confere a última resposta da sessão contra T.O.P. e S.I.M. Regra barata primeiro, JEV só quando ela dispara.
 // Quebra confirmada sempre devolve block: a sessão volta ao trabalho e se corrige no mesmo turno. Os modos
 // observar e bloquear valem para as ações de risco (fiscal-acao), onde negar tem custo; aqui o custo é um turno.
+// Prazo longo sem motivo (V.O.A.) e pedido de aval de ordem já dada (T.O.P.) são regex sem JEV e seguem o modo da lei.
 // A omissão da L.I.D.A. (leu conversa de terceiro, trouxe fato novo e não registrou contexto) só registra por enquanto.
 import { nomeDoProjeto, principal, projetoTem } from './entrada.mjs';
 import { atualizarEstado, lerEstado } from './estado.mjs';
-import { carregarConfig, leiPorPapel, nomeCompleto } from './leis.mjs';
-import { comandosBash, leitorRegex, regexSeguro, turnoAtual } from './leitura.mjs';
+import { carregarConfig, leiPorPapel, modoDaLei, nomeCompleto } from './leis.mjs';
+import { comandosBash, leitorRegex, regexSeguro, turnoAtual, ultimaMensagem } from './leitura.mjs';
+import { CORRECAO_AVAL, CORRECAO_PRAZO, pedeAval, prazoSemMotivo } from './padroes-resposta.mjs';
 import { categoriasDe, observarAceiteInverso, padraoDaCategoria } from './aceite.mjs';
 import { escalar } from './escalada.mjs';
 import { lerRegistro, registrar } from './registro.mjs';
@@ -133,6 +135,39 @@ async function conferirEscolha(entrada, texto, deps) {
   return escalar(saida, { entrada, config, lei, projeto: base.projeto, sinal: sinalDaQuebra, trecho: base.trecho }, deps);
 }
 
+// Prazo longo e pedido de aval são regex puras: o modo da lei decide entre avisar (padrão) e devolver a sessão ao trabalho,
+// com o mesmo teto de bloqueios seguidos por turno. Sem transcript não há prova da ordem do dono, então o aval passa.
+function conferirPadroes(entrada, texto, deps) {
+  try {
+    return avaliarPadroes(entrada, texto, deps);
+  } catch {
+    return null;
+  }
+}
+
+function avaliarPadroes(entrada, texto, deps) {
+  const { config } = deps.config ?? carregarConfig();
+  const pedido = entrada.transcript_path ? (deps.ultimaMensagem ?? ultimaMensagem)(entrada.transcript_path) : null;
+  const achados = [
+    ['prazo', prazoSemMotivo(texto), CORRECAO_PRAZO],
+    ['pronto', pedido === null ? null : pedeAval(texto, pedido), CORRECAO_AVAL],
+  ];
+  const [papel, sinal, correcao] = achados.find(([p, s]) => s && leiPorPapel(config, p)) ?? [];
+  if (!sinal) return null;
+  const lei = leiPorPapel(config, papel);
+  const sessao = entrada.session_id ?? 'sem-sessao';
+  const base = { sessao, projeto: nomeDoProjeto(entrada), hook: 'fiscal-resposta', natureza: 'acao', lei: lei.sigla, sinal, trecho: texto.slice(-300) };
+  if (modoDaLei(config, lei.numero) !== 'bloquear') {
+    registrar({ ...base, decisao: 'observada' });
+    return { systemMessage: `[leis] ${correcao}` };
+  }
+  const { decisao, bloqueios } = decidir({ estado: lerEstado(sessao), entrada });
+  const gravou = atualizarEstado(sessao, { bloqueios_seguidos: bloqueios });
+  const final = !gravou && entrada.stop_hook_active === true ? 'teto' : decisao;
+  registrar({ ...base, decisao: final });
+  return final === 'bloqueada' ? { decision: 'block', reason: correcao } : { systemMessage: `[leis] ${correcao}` };
+}
+
 async function julgarOmissaoDeLeitura(config, lei, entrada, texto, deps) {
   const { perguntar, escolha } = await import('./jev.mjs');
   const { montarEstado } = await import('./contexto.mjs');
@@ -176,7 +211,7 @@ export async function executar(entrada, deps = {}) {
   if (projetoTem('scripts', 'central', 'hooks', 'parada.ts')) return null;
   const texto = entrada.last_assistant_message
     ?? (entrada.transcript_path ? (await import('./contexto.mjs')).ultimaRespostaDaSessao(entrada.transcript_path) : '');
-  const saida = await conferirEscolha(entrada, texto, deps);
+  const saida = (await conferirEscolha(entrada, texto, deps)) ?? conferirPadroes(entrada, texto, deps);
   await observarOmissaoDeLeitura(entrada, texto, deps);
   if (!regraBarata(texto)) await observarAceiteInverso(entrada, texto, deps);
   return saida;
