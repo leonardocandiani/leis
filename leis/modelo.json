@@ -104,6 +104,7 @@
     },
     {
       "numero": 7,
+      "papel": "prazo",
       "sigla": "V.O.A.",
       "nome": "Velocidade, Ordem e Agora",
       "regra": "Todo prazo é o mais curto que dá e o trabalho que não depende de outro roda em paralelo; só fica parado o que depende 100% do dono (pagamento, credencial, voz dele a terceiros).",

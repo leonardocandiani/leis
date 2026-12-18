@@ -19,13 +19,13 @@ O primeiro uso são as sete leis de uma pessoa, em duas máquinas. A versão pú
 
 | Lei | Mecanismo | Validação | Medição |
 |---|---|---|---|
-| T.O.P. | `fiscal-resposta` (Stop): pergunta final ou cardápio, depois JEV; `fiscal-acao`: AskUserQuestion | `/leis:leis-validar` | quebras de T.O.P. no `registro.jsonl` |
+| T.O.P. | `fiscal-resposta` (Stop): pergunta final ou cardápio, depois JEV; aval de ordem já dada, por regex (`padroes-resposta.mjs`); `fiscal-acao`: AskUserQuestion | `/leis:leis-validar` | quebras de T.O.P. no `registro.jsonl` |
 | J.Á. | `relato` (correção do dono); `fiscal-acao`: laço com sleep em primeiro plano; `auditor-leis` para omissão | idem | natureza `omissao` e `relato` |
 | T.R.O.C.A. | `auditor-leis`; o plugin audita, o validador de sincronia é do projeto | idem | quebras achadas na auditoria |
 | L.I.D.A. | início de sessão com o teste da lei; `auditor-leis` | idem | quebras achadas na auditoria e `relato` |
 | S.I.M. | `fiscal-resposta` (pergunta repetida); `fiscal-acao`: AskUserQuestion | idem | quebras de S.I.M., bloqueadas e observadas |
 | A.V.A.L. | `fiscal-acao`: segredo literal; natureza `trava` para trava que barrou ordem do dono | idem | natureza `trava`, negações do `fiscal-acao` |
-| V.O.A. | `relato` (correção do dono); `auditor-leis` para prazo folgado e etapa em fila; sem fiscal próprio | idem | quebras de V.O.A. achadas na auditoria e `relato` |
+| V.O.A. | `fiscal-resposta` (Stop): prazo "amanhã", "próxima semana" ou "em 2 horas ou mais" sem motivo externo, por regex; `relato` (correção do dono); `auditor-leis` para etapa em fila | idem | quebras de V.O.A. achadas na auditoria e `relato` |
 | todas | `sessao` (SessionStart) injeta siglas e testes; `relato` registra a correção do dono | `/leis:leis-validar` confere config, hooks, chave, JEV e registro | `/leis:leis-medir`: por lei e natureza, 24 h e 7 d |
 
 Fora do alcance de hook: T.R.O.C.A. e L.I.D.A. dependem de ler o que a sessão leu e do que ela substituiu, o que um
@@ -60,6 +60,8 @@ telefone) e limitado a 200 caracteres. Sem rede, sem serviço, sem banco.
 no Stop continua a conversa, o que seria bloqueio disfarçado. Em modo observar o `fiscal-resposta` devolve só
 `systemMessage` (o dono vê o aviso) e registra. Em modo bloquear devolve `decision: "block"` com a correção. Para o modelo também aprender em observar, a quebra
 vira `pendente` em `estado/<sessao>.json` e o `relato` a injeta no prompt seguinte, uma vez.
+
+**Padrões sem JEV no Stop.** Prazo longo sem motivo e pedido de aval de ordem já dada são regex em `scripts/padroes-resposta.mjs`: sem rede, e o custo de um falso positivo é um aviso. Nascem em `observar` (registro `observada` mais `systemMessage`); em `bloquear` devolvem `block` com o teto de 3 seguidos. Só rodam quando o JEV não devolveu a sessão na mesma fala. A precisão das regex não foi medida em sessões reais.
 
 **Papel, não número.** Os fiscais acham a lei pelo campo `papel`, então renumerar ou reordenar o `leis.json` não
 quebra nada. Lei sem papel conhecido não é fiscalizada por hook.
