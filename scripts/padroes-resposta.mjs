@@ -12,6 +12,10 @@ const HORAS = /\bem (\d+|duas|dois|tres|quatro|cinco|seis|sete|oito|nove|dez|doz
 // Espera externa: relógio de fornecedor, pessoa, janela marcada, horário de deploy.
 const MOTIVO_EXTERNO = /\b(janela|horario d[eo] deploy|deploy (as|das|marcad)|fornecedor|terceiro|depende d[eoa]s? (cliente|pessoa|fulano|ele|ela|aprovacao)|aguard\w+ (o |a |um |uma )?(retorno|resposta|ok|aprovacao|cliente|pessoa|reuniao|call)|reuniao (marcada|as|das)|call (marcada|as|das)|marcad[oa] (para|pra|as)|relogio externo|ci (d[oe]|da) (fornecedor|terceiro))\b/;
 
+// Trecho entre aspas ou crase é citação (descrever a regra, repetir a fala de alguém), não fala da sessão.
+const CITACAO = /"[^"\n]*"|\u201c[^\u201d\n]*\u201d|`[^`\n]*`/g;
+export const semCitacoes = (texto) => String(texto ?? '').replace(CITACAO, ' ');
+
 const comContexto = (t, indice, tamanho) => t.slice(Math.max(0, indice - 60), indice + tamanho + 60);
 
 function horasLongas(t) {
@@ -23,7 +27,7 @@ function diaLongo(t) {
 }
 
 export function prazoSemMotivo(texto) {
-  const t = normalizar(String(texto ?? '').slice(-1500));
+  const t = normalizar(semCitacoes(texto).slice(-1500));
   if (!t.trim() || !(diaLongo(t) || horasLongas(t))) return null;
   return MOTIVO_EXTERNO.test(t) ? null : 'prazo_longo';
 }
@@ -35,7 +39,7 @@ const FIM_DE_PERGUNTA = /\?[\s*_)"'`]*$/;
 const ultimasFrases = (texto) => String(texto).slice(-400).split(/(?<=[.!?])\s+|\n+/).map((f) => f.trim()).filter(Boolean).slice(-2);
 
 export function pedeAval(texto, pedidoDoDono) {
-  const frases = ultimasFrases(texto);
+  const frases = ultimasFrases(semCitacoes(texto));
   if (!frases.length || !FIM_DE_PERGUNTA.test(frases.at(-1))) return null;
   if (PEDE_PERGUNTAS.test(normalizar(pedidoDoDono))) return null;
   return frases.some((f) => AVAL.test(normalizar(f))) ? 'aval_do_pedido' : null;
